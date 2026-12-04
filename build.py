@@ -120,7 +120,7 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=3"><script src="/assets/site.js" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=4"><script src="/assets/site.js" defer></script></head><body>
 <div class="util"><div class="wrap"><span>{today}</span><span class="soc">{soc}</span></div></div>
 <header class="mast"><div class="wrap"><span class="tag">{esc(tagline)}</span><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></header>
 <div class="nav"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>

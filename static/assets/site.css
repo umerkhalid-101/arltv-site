@@ -39,12 +39,13 @@ h1,h2,h3,h4{font-family:Jameel,serif;font-weight:400}
 .mlogo{display:none;width:52px}.mlogo img{height:auto;background:none}
 .nav nav.drawer{display:none;background:var(--navy2);flex-direction:column}.nav nav.drawer.open{display:flex}
 .nav nav.drawer a{display:block;border-radius:0;font-size:16px;color:#fff;padding:14px 24px;border-top:1px solid rgba(255,255,255,.08);font-weight:600}
-.tick{background:var(--soft);border-bottom:1px solid var(--line)}
+.tick{background:var(--red);color:#fff}
 .tick .wrap{display:flex;align-items:center;height:46px;gap:14px;overflow:hidden}
-.tick .rw{flex:1;overflow:hidden}
-.tick b{background:var(--red);color:#fff;padding:3px 12px;border-radius:4px;font-size:14px;flex:none}
-.tick .run{display:flex;gap:40px;white-space:nowrap;animation:run 60s linear infinite;font-size:15px}
-.tick .run a:before{content:"◆";color:var(--red);font-size:10px;margin-left:10px}
+.tick .rw{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;height:100%}
+.tick b{background:#fff;color:var(--red);padding:3px 12px;border-radius:4px;font-size:14px;flex:none;line-height:1.6}
+.tick .run{display:flex;align-items:center;gap:40px;white-space:nowrap;animation:run 60s linear infinite;font-size:15px;line-height:1}
+.tick .run a{display:inline-flex;align-items:center;gap:10px;line-height:1.6;color:#fff}
+.tick .run a:before{content:"◆";color:var(--yellow);font-size:10px;line-height:1}
 .tick .run:hover{animation-play-state:paused}
 @keyframes run{from{transform:translateX(0)}to{transform:translateX(50%)}}
 
