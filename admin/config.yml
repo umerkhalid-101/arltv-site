@@ -42,8 +42,10 @@ collections:
     folder: content/news
     create: true
     slug: '{{title}}'
-    summary: '{{title}}  |  {{category}}  |  {{date | date("DD MMM YYYY")}}'
-    sortable_fields: ['date', 'title', 'category']
+    summary: "{{title}}  ·  {{category}}  ·  {{date | date('DD-MM-YYYY')}}"
+    sortable_fields:
+      fields: ['date', 'title', 'category']
+      default: {field: date, direction: descending}
     view_filters:
       - {label: 'مقامی خبریں', field: category, pattern: 'مقامی خبریں'}
       - {label: 'سیاست', field: category, pattern: 'سیاست'}
@@ -68,7 +70,7 @@ collections:
           - {label: 'عام (Section only)', value: normal}
         default: normal
       - {label: 'تازہ ترین پٹی میں دکھائیں (Show in ticker)', name: breaking, widget: boolean, default: true}
-      - {label: 'تاریخ و وقت (Date)', name: date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ'}
+      - {label: 'تاریخ و وقت (Date shown on the site)', name: date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ', date_format: 'DD-MM-YYYY', time_format: 'hh:mm A', default: '{{now}}', hint: 'یہی تاریخ ویب سائٹ پر خبر کے ساتھ دکھائی جائے گی'}
       - {label: 'تصویر (Main image)', name: image, widget: image, choose_url: true}
       - {label: 'خلاصہ (Short summary)', name: summary, widget: text, required: false, hint: 'خالی چھوڑیں تو خبر کے شروع کے الفاظ خود لے لیے جائیں گے'}
       - {label: 'خبر (Story)', name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image]}

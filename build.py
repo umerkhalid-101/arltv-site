@@ -120,7 +120,7 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=2"><script src="/assets/site.js" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=3"><script src="/assets/site.js" defer></script></head><body>
 <div class="util"><div class="wrap"><span>{today}</span><span class="soc">{soc}</span></div></div>
 <header class="mast"><div class="wrap"><span class="tag">{esc(tagline)}</span><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></header>
 <div class="nav"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>
@@ -136,16 +136,16 @@ def main():
         open(fp, 'w', encoding='utf8').write(content)
 
     def card(p):
-        return f'<a class="card {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3><p>{p["e"]}</p></a>'
+        return f'<a class="card {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3><p>{p["e"]}</p><time class="date">{p["d"]}</time></a>'
 
     def st(p):
-        return f'<a class="st {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3></a>'
+        return f'<a class="st {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3><time class="date">{p["d"]}</time></a>'
 
     def si(p):
-        return f'<a class="si {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3></div></a>'
+        return f'<a class="si {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3><time class="date">{p["d"]}</time></div></a>'
 
     def mostread(items, title='سب سے زیادہ پڑھی گئی'):
-        return f'<div class="box mr"><h4>{title}</h4>' + ''.join(f'<a href="{p["url"]}"><span>{i + 1}</span>{p["t"]}</a>' for i, p in enumerate(items)) + '</div>'
+        return f'<div class="box mr"><h4>{title}</h4>' + ''.join(f'<a href="{p["url"]}"><span>{i + 1}</span><div>{p["t"]}<time class="date">{p["d"]}</time></div></a>' for i, p in enumerate(items)) + '</div>'
 
     def sec(name, items, link=None, cls=None):
         if not items:
@@ -166,7 +166,7 @@ def main():
         sections = [sec(c, [p for p in posts if p['cat'] == c][:5], f'/category/{CSLUG[c]}/') for c in cats_used]
         mid = cats_used.index('سیاست') if 'سیاست' in cats_used else (len(sections) // 2 or 1)
         home = f'''<section class="wrap top"><div class="col">{"".join(st(p) for p in top)}</div>
-<div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p></a></div>
+<div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p><time class="date">{lead["d"]}</time></a></div>
 <div class="col">{mostread(mr, 'تازہ ترین خبریں')}</div></section>
 {"".join(sections[:mid])}{video_band}{"".join(sections[mid:])}'''
         lead_img = lead['img']
@@ -197,7 +197,7 @@ def main():
             lead = items[0]
             others = [q for q in posts if q['cat'] != c][:5]
             main = f'''<section class="chead {kc(c)}"><div class="wrap"><h1>{c}</h1><p>{len(items)} خبریں</p></div></section>
-<section class="wrap cat-top {kc(c)}"><div class="lead"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><h1>{lead["t"]}</h1><p>{lead["e"]}</p></a></div>
+<section class="wrap cat-top {kc(c)}"><div class="lead"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><h1>{lead["t"]}</h1><p>{lead["e"]}</p><time class="date">{lead["d"]}</time></a></div>
 <aside>{mostread(others, 'دیگر اہم خبریں')}</aside></section>
 {sec('مزید ' + c, items[1:], None, kc(c)) if len(items) > 1 else ''}'''
         else:

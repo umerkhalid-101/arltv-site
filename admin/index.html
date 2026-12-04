@@ -15,12 +15,16 @@ input[type=text],textarea,[data-slate-editor],[contenteditable=true]{direction:r
 <script src="https://unpkg.com/decap-cms@3.9.0/dist/decap-cms.js"></script>
 <script>
   CMS.registerPreviewStyle("/assets/site.css");
+  var KC = {"مقامی خبریں":"k-local","سیاست":"k-politics","عالمی خبریں":"k-world","کاروبار":"k-business","کھیل":"k-sports","بولتا کالم":"k-column"};
+  var MONTHS = ["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"];
   CMS.registerPreviewTemplate("news", function (props) {
-    var e = props.entry, h = window.h;
-    return h("div", {dir: "rtl", style: {fontFamily: "Naskh, serif", padding: "24px", background: "#EEF1F6"}},
+    var e = props.entry, h = window.h, cat = e.getIn(["data", "category"]) || "", d = e.getIn(["data", "date"]), ds = "";
+    if (d) { var x = new Date(d); if (!isNaN(x)) ds = x.getDate() + " " + MONTHS[x.getMonth()] + " " + x.getFullYear(); }
+    return h("div", {dir: "rtl", className: KC[cat] || "", style: {fontFamily: "Naskh, serif", padding: "24px", background: "#fff"}},
       h("article", {className: "post"},
-        h("div", {className: "crumbs"}, e.getIn(["data", "category"])),
+        h("span", {className: "kick"}, cat),
         h("h1", {}, e.getIn(["data", "title"])),
+        h("div", {className: "meta"}, h("span", {}, ds), h("span", {}, "اے آر ایل نیوز ڈیسک")),
         props.widgetFor("image") ? h("div", {className: "fi"}, props.widgetFor("image")) : null,
         h("div", {className: "body"}, props.widgetFor("body"))));
   });
