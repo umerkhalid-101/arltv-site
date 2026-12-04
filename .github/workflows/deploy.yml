@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -18,7 +18,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pyyaml markdown
+      - run: pip install pyyaml markdown pillow
+      - name: Fetch new article photos
+        run: python fetch_images.py
+      - name: Save fetched photos to the repo
+        run: |
+          if [ -n "$(git status --porcelain static/uploads/news)" ]; then
+            git config user.name "ARL TV bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add static/uploads/news
+            git commit -m "Save article photos"
+            git push
+          fi
       - run: python build.py
       - uses: actions/upload-pages-artifact@v3
         with:

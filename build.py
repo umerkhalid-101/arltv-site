@@ -59,10 +59,13 @@ def load_posts():
         text = re.sub(r'<[^>]+>', ' ', body_html)
         summary = (d.get('summary') or '').strip() or ' '.join(text.split()[:40]) + '…'
         cat = d.get('category') or 'مقامی خبریں'
+        img = d.get('image') or '/assets/img/logo.avif'
+        if img.startswith('/uploads/') and not os.path.exists(os.path.join(ROOT, 'static', img.lstrip('/'))):
+            img = '/assets/img/logo.avif'  # photo not downloaded yet
         posts.append({
             'slug': slug, 'url': '/' + slug + '/', 'title': d.get('title', ''), 't': esc(d.get('title', '')),
             'dt': dt, 'd': udate(dt), 'cat': cat, 'placement': d.get('placement') or 'normal',
-            'breaking': d.get('breaking', True), 'img': d.get('image') or '/assets/img/logo.avif',
+            'breaking': d.get('breaking', True), 'img': img,
             'e': esc(summary), 'body': body_html,
         })
     posts.sort(key=lambda p: p['dt'], reverse=True)
