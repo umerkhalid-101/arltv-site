@@ -24,3 +24,9 @@ smog.jpg https://www.figma.com/api/mcp/asset/7ee12062-08ec-4b06-a6f8-ddc3c759387
 space-capsule.jpg https://www.figma.com/api/mcp/asset/b0444172-c091-4d71-ad58-fed61713dc40.png
 streaming.jpg https://www.figma.com/api/mcp/asset/410583a6-4d34-426c-b2ca-b7c689ccb770.png
 us-mosque.jpg https://www.figma.com/api/mcp/asset/78f05657-0668-4119-b8a9-abc2818bed2b.png
+doha-final.jpg https://www.figma.com/api/mcp/asset/662d6d88-ad37-4c5d-b0b3-e05963c52876.png
+hockey-ipoh.jpg https://www.figma.com/api/mcp/asset/bcaccdae-2484-45b7-a51b-4686a11e8627.png
+pindi-stadium.jpg https://www.figma.com/api/mcp/asset/956f5936-c1c0-4c8c-907b-69ae0044c28d.png
+peshawar-cricket.jpg https://www.figma.com/api/mcp/asset/60bfacca-c0dd-4944-a6af-92eb1909faf6.png
+hockey-training.jpg https://www.figma.com/api/mcp/asset/7969d795-f2ca-4cd8-9ec1-973eb7b36ad6.png
+hockey-stadium.jpg https://www.figma.com/api/mcp/asset/5cf2e7d1-5454-43b8-9049-31098bc16967.png
