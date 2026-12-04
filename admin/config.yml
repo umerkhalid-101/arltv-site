@@ -1,14 +1,26 @@
-# --- Login (DecapBridge) -------------------------------------------------
-# Replace this backend block with the one DecapBridge generates for the site.
+# --- Login (DecapBridge, email + password) --------------------------------
 backend:
-  name: github
+  name: git-gateway
   repo: umerkhalid-101/arltv-site
   branch: main
+  auth_type: pkce
+  base_url: https://auth.decapbridge.com
+  auth_endpoint: /sites/7bce25f6-3b4f-4417-8775-28ac9530de83/pkce
+  auth_token_endpoint: /sites/7bce25f6-3b4f-4417-8775-28ac9530de83/token
+  gateway_url: https://gateway.decapbridge.com
   commit_messages:
-    create: 'نئی خبر: {{slug}}'
-    update: 'خبر میں تبدیلی: {{slug}}'
-    delete: 'خبر حذف: {{slug}}'
-    uploadMedia: 'تصویر: {{path}}'
+    create: 'نئی خبر: {{slug}} - {{author-name}} via DecapBridge'
+    update: 'خبر میں تبدیلی: {{slug}} - {{author-name}} via DecapBridge'
+    delete: 'خبر حذف: {{slug}} - {{author-name}} via DecapBridge'
+    uploadMedia: 'تصویر: {{path}} - {{author-name}} via DecapBridge'
+    deleteMedia: 'تصویر حذف: {{path}} - {{author-name}} via DecapBridge'
+    openAuthoring: '{{message}} - {{author-name}} via DecapBridge'
+
+auth:
+  email_claim: email
+  first_name_claim: first_name
+  last_name_claim: last_name
+  avatar_url_claim: avatar_url
 # -------------------------------------------------------------------------
 
 site_url: https://arltv.pk
