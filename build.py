@@ -86,9 +86,9 @@ def main():
 
     tagline = S.get('tagline', 'مستند خبروں کے لیے بہترین چینل')
     vid, plist = S.get('live_video_id', ''), S.get('live_playlist_id', '')
-    embed = f'https://www.youtube-nocookie.com/embed/{vid}?rel=0' + (f'&list={plist}' if plist else '')
+    embed = f'https://www.youtube-nocookie.com/embed/{vid}?rel=0&autoplay=1&mute=1&loop=1&playsinline=1&modestbranding=1' + (f'&list={plist}' if plist else f'&playlist={vid}')
     if S.get('live_channel_id'):
-        embed = f'https://www.youtube-nocookie.com/embed/live_stream?channel={S["live_channel_id"]}'
+        embed = f'https://www.youtube-nocookie.com/embed/live_stream?channel={S["live_channel_id"]}&autoplay=1&mute=1&playsinline=1'
     thumb = f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg' if vid else '/assets/img/logo.avif'
     live_title = esc(S.get('live_title', 'اے آر ایل ٹی وی لائیو'))
     live_desc = esc(S.get('live_description', ''))
@@ -207,11 +207,9 @@ def main():
         write(f'/{slug}/', page)
 
     # ---------- live tv ----------
-    tvmain = f'''<div class="wrap tvp"><div><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
-<div class="onair"><span class="badge"><i></i>لائیو</span><span class="date">اے آر ایل ٹی وی</span></div>
-<h1>{live_title}</h1><p class="lede">{live_desc}</p></div>
-<aside>{mostread(posts[:6], 'تازہ ترین خبریں')}</aside></div>
-{sec("مزید خبریں", posts[:5], None, '')}'''
+    tvmain = f'''<section class="tvfull"><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+<div class="wrap tvinfo"><span class="badge"><i></i>لائیو</span><h1>{live_title}</h1><p class="lede">{live_desc}</p><p class="hint">آواز کے لیے پلیئر پر ٹیپ کریں</p></div></section>
+{sec("تازہ ترین خبریں", posts[:5], None, '')}'''
     write(TV_URL, shell('لائیو ٹی وی', live_desc, thumb, 'tv', tvmain, TV_URL))
 
     # ---------- 404, robots, sitemap, old addresses ----------
