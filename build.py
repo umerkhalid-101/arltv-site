@@ -164,7 +164,7 @@ def main():
         top += [p for p in rest if p not in top][:2 - len(top)]
         mr = [p for p in rest if p not in top][:5]
         sections = [sec(c, [p for p in posts if p['cat'] == c][:5], f'/category/{CSLUG[c]}/') for c in cats_used]
-        mid = len(sections) // 2 or 1
+        mid = cats_used.index('سیاست') if 'سیاست' in cats_used else (len(sections) // 2 or 1)
         home = f'''<section class="wrap top"><div class="col">{"".join(st(p) for p in top)}</div>
 <div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p></a></div>
 <div class="col">{mostread(mr, 'تازہ ترین خبریں')}</div></section>
