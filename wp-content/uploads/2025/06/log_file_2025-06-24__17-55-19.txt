@@ -1,0 +1,58 @@
+
+---Downloaded files---
+The import files for: Errin Home Main were successfully downloaded!
+Initial max execution time = 300
+Files info:
+Site URL = https://webwork.store
+Data file = /home/beyondhu/webwork.store/wp-content/plugins/errin-extra//demo/home-main/errin-home-main.xml
+Widget file = /home/beyondhu/webwork.store/wp-content/plugins/errin-extra//demo/home-main/errin-home-main.wie
+Customizer file = /home/beyondhu/webwork.store/wp-content/plugins/errin-extra//demo/home-main/errin-home-main.dat
+Redux files:
+not defined!
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+------
+New AJAX call!
+
+
+---Importing widgets---
+Blog widget area : 
+
+Errin: About Author - About Me - Imported
+Errin: Recent Posts - Latest Posts - Imported
+Errin: Newsletter - No Title - Imported
+Block - No Title - Imported
+Block - No Title - Imported
+
+Footer Widget Area One : 
+
+Block - No Title - Imported
+Block - No Title - Imported
+Block - No Title - Imported
+
+Footer Widget Area Two : 
+
+Block - No Title - Imported
+
+Footer Widget Area Three : 
+
+Errin: Footer Socials - Follow Us! - Imported
+
+Footer Widget Area Four : 
+
+Errin: Recent Posts - Recent Posts - Imported
+
+
+
+---Importing customizer settings---
+Customizer settings import finished!
+
+---ocdi/after_import---
+
