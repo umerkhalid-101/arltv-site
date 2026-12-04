@@ -1,0 +1,82 @@
+# --- Login (DecapBridge) -------------------------------------------------
+# Replace this backend block with the one DecapBridge generates for the site.
+backend:
+  name: github
+  repo: umerkhalid-101/arltv-site
+  branch: main
+  commit_messages:
+    create: 'نئی خبر: {{slug}}'
+    update: 'خبر میں تبدیلی: {{slug}}'
+    delete: 'خبر حذف: {{slug}}'
+    uploadMedia: 'تصویر: {{path}}'
+# -------------------------------------------------------------------------
+
+site_url: https://arltv.pk
+display_url: https://arltv.pk
+logo_url: /assets/img/logo.avif
+locale: en
+media_folder: static/uploads/news
+public_folder: /uploads/news
+slug:
+  encoding: unicode
+  clean_accents: false
+  sanitize_replacement: '-'
+
+collections:
+  - name: news
+    label: 'خبریں (News)'
+    label_singular: 'خبر'
+    description: 'نئی خبر شامل کریں، اس کا صفحہ (زمرہ) چنیں اور بتائیں کہ ہوم پیج پر کہاں دکھانی ہے۔'
+    folder: content/news
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}}  |  {{category}}  |  {{date | date("DD MMM YYYY")}}'
+    sortable_fields: ['date', 'title', 'category']
+    view_filters:
+      - {label: 'مقامی خبریں', field: category, pattern: 'مقامی خبریں'}
+      - {label: 'سیاست', field: category, pattern: 'سیاست'}
+      - {label: 'عالمی خبریں', field: category, pattern: 'عالمی خبریں'}
+      - {label: 'کھیل', field: category, pattern: 'کھیل'}
+      - {label: 'کاروبار', field: category, pattern: 'کاروبار'}
+      - {label: 'بولتا کالم', field: category, pattern: 'بولتا کالم'}
+    fields:
+      - {label: 'سرخی (Headline)', name: title, widget: string}
+      - label: 'صفحہ / زمرہ (Section page)'
+        name: category
+        widget: select
+        hint: 'یہ خبر اسی صفحے پر نظر آئے گی'
+        options: ['مقامی خبریں', 'سیاست', 'عالمی خبریں', 'کھیل', 'کاروبار', 'بولتا کالم']
+        default: 'مقامی خبریں'
+      - label: 'ہوم پیج پر جگہ (Home page placement)'
+        name: placement
+        widget: select
+        options:
+          - {label: 'سب سے بڑی خبر (Main headline)', value: lead}
+          - {label: 'اہم خبریں (Top stories box)', value: top}
+          - {label: 'عام (Section only)', value: normal}
+        default: normal
+      - {label: 'تازہ ترین پٹی میں دکھائیں (Show in ticker)', name: breaking, widget: boolean, default: true}
+      - {label: 'تاریخ و وقت (Date)', name: date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ'}
+      - {label: 'تصویر (Main image)', name: image, widget: image, choose_url: true}
+      - {label: 'خلاصہ (Short summary)', name: summary, widget: text, required: false, hint: 'خالی چھوڑیں تو خبر کے شروع کے الفاظ خود لے لیے جائیں گے'}
+      - {label: 'خبر (Story)', name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image]}
+      - {label: 'ڈرافٹ رکھیں (Keep as draft, do not publish)', name: draft, widget: boolean, default: false, required: false}
+
+  - name: settings
+    label: 'سیٹنگز (Settings)'
+    files:
+      - name: site
+        label: 'لائیو ٹی وی اور سوشل لنکس'
+        file: content/settings.yml
+        fields:
+          - {label: 'یوٹیوب ویڈیو آئی ڈی (Live TV video ID)', name: live_video_id, widget: string, hint: 'youtube.com/watch?v= کے بعد والا حصہ'}
+          - {label: 'یوٹیوب پلے لسٹ آئی ڈی (Playlist ID)', name: live_playlist_id, widget: string, required: false}
+          - {label: 'یوٹیوب چینل آئی ڈی، لائیو اسٹریم کے لیے (Channel ID)', name: live_channel_id, widget: string, required: false, hint: 'بھر دیں تو لائیو ٹی وی صفحہ چینل کی لائیو نشریات دکھائے گا'}
+          - {label: 'لائیو ٹی وی سرخی', name: live_title, widget: string}
+          - {label: 'لائیو ٹی وی تفصیل', name: live_description, widget: text}
+          - {label: 'ٹیگ لائن', name: tagline, widget: string}
+          - {label: 'فیس بک لنک', name: facebook, widget: string, required: false}
+          - {label: 'یوٹیوب لنک', name: youtube, widget: string, required: false}
+          - {label: 'X لنک', name: x, widget: string, required: false}
+          - {label: 'Site title', name: site_title, widget: hidden}
+          - {label: 'Use custom domain', name: use_custom_domain, widget: hidden}

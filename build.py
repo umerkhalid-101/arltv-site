@@ -1,0 +1,213 @@
+"""Builds the ARL TV site from content/ into _site/.
+
+Articles live in content/news/*.md (edited from /admin). Each one sets its own
+section (category) and where it shows on the home page (placement).
+"""
+import glob, html, os, re, shutil, urllib.parse
+from datetime import datetime, timezone, timedelta
+
+import markdown
+import yaml
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, '_site')
+SITE = 'https://arltv.pk'
+PKT = timezone(timedelta(hours=5))
+MONTHS = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر']
+CATS = [('مقامی خبریں', 'مقامی-خبریں'), ('سیاست', 'سیاست'), ('عالمی خبریں', 'عالمی-خبریں'),
+        ('کھیل', 'کھیل'), ('کاروبار', 'کاروبار'), ('بولتا کالم', 'بولتا-کالم')]
+CSLUG = dict(CATS)
+TV_URL = '/لائیو-ٹی-وی/'
+esc = html.escape
+
+
+def slugify(text):
+    s = re.sub(r'[^\w\s-]', '', text, flags=re.UNICODE)
+    s = re.sub(r'[\s_]+', '-', s.strip())
+    return s[:60].strip('-') or 'khabar'
+
+
+def parse_date(v):
+    if isinstance(v, datetime):
+        d = v
+    else:
+        d = datetime.fromisoformat(str(v).replace('Z', '+00:00'))
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=PKT)
+    return d.astimezone(PKT)
+
+
+def udate(d):
+    return f'{d.day} {MONTHS[d.month - 1]} {d.year}'
+
+
+def load_posts():
+    posts = []
+    for f in glob.glob(os.path.join(ROOT, 'content/news/*.md')):
+        raw = open(f, encoding='utf8').read()
+        if not raw.startswith('---'):
+            continue
+        _, fm, body = raw.split('---', 2)
+        d = yaml.safe_load(fm) or {}
+        if d.get('draft'):
+            continue
+        name = os.path.splitext(os.path.basename(f))[0]
+        slug = d.get('slug') or name
+        dt = parse_date(d.get('date') or datetime.now(PKT))
+        body_html = markdown.markdown(body.strip(), extensions=['extra', 'nl2br'])
+        body_html = re.sub(r'<a href="(https?://)', r'<a target="_blank" rel="noopener" href="\1', body_html)
+        text = re.sub(r'<[^>]+>', ' ', body_html)
+        summary = (d.get('summary') or '').strip() or ' '.join(text.split()[:40]) + '…'
+        cat = d.get('category') or 'مقامی خبریں'
+        posts.append({
+            'slug': slug, 'url': '/' + slug + '/', 'title': d.get('title', ''), 't': esc(d.get('title', '')),
+            'dt': dt, 'd': udate(dt), 'cat': cat, 'placement': d.get('placement') or 'normal',
+            'breaking': d.get('breaking', True), 'img': d.get('image') or '/assets/img/logo.avif',
+            'e': esc(summary), 'body': body_html,
+        })
+    posts.sort(key=lambda p: p['dt'], reverse=True)
+    return posts
+
+
+def main():
+    S = yaml.safe_load(open(os.path.join(ROOT, 'content/settings.yml'), encoding='utf8')) or {}
+    posts = load_posts()
+    if os.path.exists(OUT):
+        shutil.rmtree(OUT)
+    shutil.copytree(os.path.join(ROOT, 'static'), OUT)
+    shutil.copytree(os.path.join(ROOT, 'admin'), os.path.join(OUT, 'admin'))
+    open(os.path.join(OUT, '.nojekyll'), 'w').close()
+    cname = S.get('domain') or 'arltv.pk'
+    if S.get('use_custom_domain', True):
+        open(os.path.join(OUT, 'CNAME'), 'w').write(cname + '\n')
+
+    tagline = S.get('tagline', 'مستند خبروں کے لیے بہترین چینل')
+    vid, plist = S.get('live_video_id', ''), S.get('live_playlist_id', '')
+    embed = f'https://www.youtube-nocookie.com/embed/{vid}?rel=0' + (f'&list={plist}' if plist else '')
+    if S.get('live_channel_id'):
+        embed = f'https://www.youtube-nocookie.com/embed/live_stream?channel={S["live_channel_id"]}'
+    thumb = f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg' if vid else '/assets/img/logo.avif'
+    live_title = esc(S.get('live_title', 'اے آر ایل ٹی وی لائیو'))
+    live_desc = esc(S.get('live_description', ''))
+
+    cats_used = [c for c, _ in CATS if any(p['cat'] == c for p in posts)]
+    nav = [('ہوم', '/')] + [(c, f'/category/{CSLUG[c]}/') for c in cats_used]
+    ticker_posts = [p for p in posts if p['breaking']][:10] or posts[:10]
+    socials = [(n, S.get(k)) for n, k in [('فیس بک', 'facebook'), ('یوٹیوب', 'youtube'), ('X', 'x')] if S.get(k)]
+
+    def shell(title, desc, img, active, main, path):
+        navl = ''.join(f'<a href="{u}"{" class=on" if active == n else ""}>{n}</a>' for n, u in nav)
+        navl += f'<a class="tv{" on" if active == "tv" else ""}" href="{TV_URL}"><i></i>لائیو ٹی وی</a>'
+        drawer = ''.join(f'<a href="{u}">{n}</a>' for n, u in nav) + f'<a href="{TV_URL}"><i></i>لائیو ٹی وی</a>'
+        tick = ''.join(f'<a href="{p["url"]}">{p["t"]}</a>' for p in ticker_posts) * 2
+        fnav = ''.join(f'<a href="{u}">{n}</a>' for n, u in nav) + f'<a href="{TV_URL}">لائیو ٹی وی</a>'
+        fnav += ''.join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{n}</a>' for n, u in socials)
+        full = esc(title + ' | ARL TV') if title else esc('ARL TV | ' + tagline)
+        og = img if img.startswith('http') else SITE + img
+        return f'''<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{full}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{SITE}{urllib.parse.quote(path)}">
+<meta property="og:site_name" content="ARL TV"><meta property="og:title" content="{full}"><meta property="og:description" content="{desc}">
+<meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
+<link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
+<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script></head><body>
+<header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a>
+<nav class="nav" aria-label="مرکزی مینو">{navl}</nav>
+<a class="live" href="{TV_URL}"><i></i><span>لائیو دیکھیں</span></a>
+<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div>
+<nav class="drawer" aria-label="موبائل مینو">{drawer}</nav>
+<div class="tick"><b>تازہ ترین</b><div class="run">{tick}</div></div></header>
+<main>{main}</main>
+<footer><div class="wrap"><div class="ft"><a class="logo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav>{fnav}</nav></div>
+<div class="copy">© {datetime.now(PKT).year} ARL TV، {esc(tagline)}</div></div></footer></body></html>'''
+
+    def write(path, content):
+        fp = OUT + path + ('index.html' if path.endswith('/') else '')
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        open(fp, 'w', encoding='utf8').write(content)
+
+    def card(p):
+        return f'<a class="card" href="{p["url"]}"><div class="th"><img src="{p["img"]}" alt="" loading="lazy"></div><div class="bd"><span class="c">{p["cat"]}</span><h3>{p["t"]}</h3><p>{p["e"]}</p></div></a>'
+
+    def si(p):
+        return f'<a class="si" href="{p["url"]}"><div class="th"><img src="{p["img"]}" alt="" loading="lazy"></div><div><h3>{p["t"]}</h3><small>{p["d"]}</small></div></a>'
+
+    def sec(name, items, link=None, h='h2'):
+        if not items:
+            return ''
+        more = f'<a href="{link}">تمام خبریں</a>' if link else ''
+        return f'<section class="wrap sec"><div class="sh"><{h}>{name}</{h}>{more}</div><div class="grid">{"".join(card(p) for p in items)}</div></section>'
+
+    video_band = f'''<section class="vid"><div class="wrap vg"><a class="vp" href="{TV_URL}"><img src="{thumb}" alt="" loading="lazy"><span class="play"></span></a>
+<div><h2>{live_title}</h2><p>{live_desc}</p><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی دیکھیں</a></div></div></section>'''
+
+    # ---------- home ----------
+    if posts:
+        lead = next((p for p in posts if p['placement'] == 'lead'), posts[0])
+        rest = [p for p in posts if p is not lead]
+        top = [p for p in rest if p['placement'] == 'top'][:4]
+        top += [p for p in rest if p not in top][:4 - len(top)]
+        sections = [sec(c, [p for p in posts if p['cat'] == c][:3], f'/category/{CSLUG[c]}/') for c in cats_used]
+        mid = len(sections) // 2 or 1
+        home = f'''<section class="wrap hero"><a class="lead" href="{lead["url"]}"><img src="{lead["img"]}" alt=""><div class="l3"><span class="tag">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p></div></a>
+<aside class="panel"><h2>اہم خبریں</h2>{"".join(si(p) for p in top)}</aside></section>
+{"".join(sections[:mid])}{video_band}{"".join(sections[mid:])}'''
+        lead_img = lead['img']
+    else:
+        home = video_band
+        lead_img = '/assets/img/logo.avif'
+    write('/', shell('', esc('ARL TV: پاکستان اور دنیا بھر کی مستند خبریں، سیاست، کھیل، معیشت اور لائیو ٹی وی۔'), lead_img, 'ہوم', home, '/'))
+
+    # ---------- articles ----------
+    for p in posts:
+        others = [q for q in posts if q is not p]
+        share_url = urllib.parse.quote(SITE + p['url'], safe='')
+        txt = urllib.parse.quote(p['title'] + ' ' + SITE + p['url'], safe='')
+        caturl = f'/category/{CSLUG[p["cat"]]}/' if p['cat'] in CSLUG else '/'
+        main = f'''<div class="wrap art"><article class="post"><div class="crumbs"><a href="/">ہوم</a> / <a href="{caturl}">{p["cat"]}</a></div>
+<h1>{p["t"]}</h1><div class="meta"><span>{p["d"]}</span><span>اے آر ایل نیوز ڈیسک</span>
+<div class="share"><a class="wa" href="https://wa.me/?text={txt}" target="_blank" rel="noopener">واٹس ایپ</a><a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={share_url}" target="_blank" rel="noopener">فیس بک</a><a class="x" href="https://x.com/intent/post?url={share_url}" target="_blank" rel="noopener">X</a></div></div>
+<div class="fi"><img src="{p["img"]}" alt=""></div><div class="body">{p["body"]}</div></article>
+<aside><div class="panel"><h2>اہم خبریں</h2>{"".join(si(q) for q in others[:5])}</div></aside></div>
+{sec("مزید خبریں", [q for q in others if q["cat"] == p["cat"]][:3] or others[:3])}'''
+        write(p['url'], shell(p['title'], p['e'], p['img'], p['cat'], main, p['url']))
+
+    # ---------- sections (plus the old WordPress section addresses) ----------
+    for c, slug in CATS:
+        items = [p for p in posts if p['cat'] == c]
+        if items:
+            lead = items[0]
+            side = [q for q in posts if q['cat'] != c][:4]
+            main = f'''<section class="wrap sec"><div class="sh"><h1>{c}</h1></div></section>
+<section class="wrap hero" style="margin-top:0"><a class="lead" href="{lead["url"]}"><img src="{lead["img"]}" alt=""><div class="l3"><span class="tag">{c}</span><h2>{lead["t"]}</h2><p>{lead["e"]}</p></div></a>
+<aside class="panel"><h2>تازہ خبریں</h2>{"".join(si(q) for q in side)}</aside></section>
+{('<section class="wrap sec"><div class="grid">' + "".join(card(q) for q in items[1:]) + '</div></section>') if len(items) > 1 else ''}'''
+        else:
+            main = f'<section class="wrap sec"><div class="empty"><h1>{c}</h1><p>اس زمرے میں جلد نئی خبریں شامل کی جائیں گی۔</p><a class="live" href="/"><i></i>تازہ خبریں دیکھیں</a></div></section>'
+        page = shell(c, esc(f'ARL TV پر {c} کی تازہ ترین اور مستند خبریں۔'), items[0]['img'] if items else '/assets/img/logo.avif', c, main, f'/category/{slug}/')
+        write(f'/category/{slug}/', page)
+        write(f'/{slug}/', page)
+
+    # ---------- live tv ----------
+    tvmain = f'''<div class="wrap tvpage"><div class="tvp"><div><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<div class="onair"><span class="badge"><i></i>لائیو</span><span style="color:var(--mute);font-size:14px">اے آر ایل ٹی وی</span></div>
+<h1>{live_title}</h1><p class="lede">{live_desc}</p></div>
+<aside class="panel"><h2>تازہ خبریں</h2>{"".join(si(p) for p in posts[:5])}</aside></div></div>
+{sec("مزید خبریں", posts[:3])}'''
+    write(TV_URL, shell('لائیو ٹی وی', live_desc, thumb, 'tv', tvmain, TV_URL))
+
+    # ---------- 404, robots, sitemap, old addresses ----------
+    nf = '<section class="wrap sec"><div class="empty"><h1>یہ صفحہ موجود نہیں</h1><p>جو صفحہ آپ تلاش کر رہے ہیں وہ ہٹا دیا گیا ہے یا اس کا پتہ بدل گیا ہے۔</p><a class="live" href="/"><i></i>ہوم پیج پر جائیں</a></div></section>'
+    open(os.path.join(OUT, '404.html'), 'w', encoding='utf8').write(shell('صفحہ نہیں ملا', 'صفحہ نہیں ملا', '/assets/img/logo.avif', '', nf, '/404'))
+    open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /admin/\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+    urls = ['/', TV_URL] + [p['url'] for p in posts] + [f'/category/{s}/' for c, s in CATS if c in cats_used]
+    open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf8').write(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + ''.join(f'<url><loc>{SITE}{urllib.parse.quote(u)}</loc></url>' for u in urls) + '</urlset>')
+    write('/author/admin/', f'<!doctype html><meta http-equiv="refresh" content="0;url=/"><link rel="canonical" href="{SITE}/">')
+    print(f'built {len(posts)} articles')
+
+
+if __name__ == '__main__':
+    main()

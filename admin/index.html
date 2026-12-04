@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>ARL TV ایڈمن</title>
+<link rel="icon" href="/assets/img/icon.avif">
+<style>
+@font-face{font-family:"Naskh";src:url(/assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2")}
+input[type=text],textarea,[data-slate-editor],[contenteditable=true]{direction:rtl;text-align:right;font-family:Naskh,system-ui,sans-serif!important;font-size:17px!important;line-height:1.9!important}
+</style>
+</head>
+<body>
+<script src="https://unpkg.com/decap-cms@3.9.0/dist/decap-cms.js"></script>
+<script>
+  CMS.registerPreviewStyle("/assets/site.css");
+  CMS.registerPreviewTemplate("news", function (props) {
+    var e = props.entry, h = window.h;
+    return h("div", {dir: "rtl", style: {fontFamily: "Naskh, serif", padding: "24px", background: "#EEF1F6"}},
+      h("article", {className: "post"},
+        h("div", {className: "crumbs"}, e.getIn(["data", "category"])),
+        h("h1", {}, e.getIn(["data", "title"])),
+        props.widgetFor("image") ? h("div", {className: "fi"}, props.widgetFor("image")) : null,
+        h("div", {className: "body"}, props.widgetFor("body"))));
+  });
+</script>
+</body>
+</html>
