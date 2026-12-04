@@ -153,8 +153,8 @@ def main():
         more = f'<a href="{link}">مزید خبریں ←</a>' if link else ''
         return f'<section class="wrap sec {cls if cls is not None else kc(name)}"><div class="sh"><h2>{name}</h2>{more}</div><div class="g4{" feat" if len(items) in (3, 5) else ""}">{"".join(card(p) for p in items)}</div></section>'
 
-    video_band = f'''<section class="vid"><div class="wrap"><a class="vp" href="{TV_URL}"><img src="{thumb}" alt="" loading="lazy"><span class="play"></span></a>
-<div><span class="lbl">ویڈیو</span><h2>{live_title}</h2><p>{live_desc}</p><a class="live" href="{TV_URL}"><i></i>ابھی دیکھیں</a></div></div></section>'''
+    video_band = f'''<section class="tvfull"><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<div class="wrap tvinfo"><span class="badge"><i></i>لائیو</span><h2>{live_title}</h2><p class="lede">{live_desc}</p><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></section>'''
 
     # ---------- home ----------
     if posts:
