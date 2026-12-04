@@ -14,7 +14,10 @@ for line in open("image-sources.txt", encoding="utf-8"):
     if os.path.exists(path):
         continue
     try:
-        data = urllib.request.urlopen(url, timeout=60).read()
+        req = urllib.request.Request(url, headers={"User-Agent": "curl/8.5.0", "Accept": "*/*"})
+        resp = urllib.request.urlopen(req, timeout=60)
+        data = resp.read()
+        print(name, resp.status, resp.headers.get("content-type"), len(data), data[:80])
         img = Image.open(io.BytesIO(data)).convert("RGB")
         img.thumbnail((1280, 1280))
         img.save(path, "JPEG", quality=82, optimize=True, progressive=True)
