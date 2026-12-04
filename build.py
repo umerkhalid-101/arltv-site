@@ -98,13 +98,19 @@ def main():
     ticker_posts = [p for p in posts if p['breaking']][:10] or posts[:10]
     socials = [(n, S.get(k)) for n, k in [('فیس بک', 'facebook'), ('یوٹیوب', 'youtube'), ('X', 'x')] if S.get(k)]
 
+    KC = {'مقامی خبریں': 'k-local', 'سیاست': 'k-politics', 'عالمی خبریں': 'k-world', 'کاروبار': 'k-business', 'کھیل': 'k-sports', 'بولتا کالم': 'k-column'}
+    kc = lambda c: KC.get(c, '')
+    days = ['پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ', 'اتوار']
+    now = datetime.now(PKT)
+    today = f'{days[now.weekday()]}، {udate(now)}'
+
     def shell(title, desc, img, active, main, path):
         navl = ''.join(f'<a href="{u}"{" class=on" if active == n else ""}>{n}</a>' for n, u in nav)
         navl += f'<a class="tv{" on" if active == "tv" else ""}" href="{TV_URL}"><i></i>لائیو ٹی وی</a>'
-        drawer = ''.join(f'<a href="{u}">{n}</a>' for n, u in nav) + f'<a href="{TV_URL}"><i></i>لائیو ٹی وی</a>'
+        drawer = ''.join(f'<a href="{u}">{n}</a>' for n, u in nav) + f'<a href="{TV_URL}">لائیو ٹی وی</a>'
         tick = ''.join(f'<a href="{p["url"]}">{p["t"]}</a>' for p in ticker_posts) * 2
         fnav = ''.join(f'<a href="{u}">{n}</a>' for n, u in nav) + f'<a href="{TV_URL}">لائیو ٹی وی</a>'
-        fnav += ''.join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{n}</a>' for n, u in socials)
+        soc = ''.join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{n}</a>' for n, u in socials)
         full = esc(title + ' | ARL TV') if title else esc('ARL TV | ' + tagline)
         og = img if img.startswith('http') else SITE + img
         return f'''<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8">
@@ -114,16 +120,15 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script></head><body>
-<header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a>
-<nav class="nav" aria-label="مرکزی مینو">{navl}</nav>
-<a class="live" href="{TV_URL}"><i></i><span>لائیو دیکھیں</span></a>
-<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div>
-<nav class="drawer" aria-label="موبائل مینو">{drawer}</nav>
-<div class="tick"><b>تازہ ترین</b><div class="run">{tick}</div></div></header>
+<link rel="stylesheet" href="/assets/site.css?v=2"><script src="/assets/site.js" defer></script></head><body>
+<div class="util"><div class="wrap"><span>{today}</span><span class="soc">{soc}</span></div></div>
+<header class="mast"><div class="wrap"><span class="tag">{esc(tagline)}</span><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></header>
+<div class="nav"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>
+<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div><nav class="drawer" aria-label="موبائل مینو">{drawer}</nav></div>
+<div class="tick"><div class="wrap"><b>تازہ ترین</b><div class="rw"><div class="run">{tick}</div></div></div></div>
 <main>{main}</main>
-<footer><div class="wrap"><div class="ft"><a class="logo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav>{fnav}</nav></div>
-<div class="copy">© {datetime.now(PKT).year} ARL TV، {esc(tagline)}</div></div></footer></body></html>'''
+<footer><div class="wrap"><div class="ft"><a class="logo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav>{fnav}{soc}</nav></div>
+<div class="copy">© {now.year} ARL TV، {esc(tagline)}</div></div></footer></body></html>'''
 
     def write(path, content):
         fp = OUT + path + ('index.html' if path.endswith('/') else '')
@@ -131,30 +136,38 @@ def main():
         open(fp, 'w', encoding='utf8').write(content)
 
     def card(p):
-        return f'<a class="card" href="{p["url"]}"><div class="th"><img src="{p["img"]}" alt="" loading="lazy"></div><div class="bd"><span class="c">{p["cat"]}</span><h3>{p["t"]}</h3><p>{p["e"]}</p></div></a>'
+        return f'<a class="card {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3><p>{p["e"]}</p></a>'
+
+    def st(p):
+        return f'<a class="st {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3></a>'
 
     def si(p):
-        return f'<a class="si" href="{p["url"]}"><div class="th"><img src="{p["img"]}" alt="" loading="lazy"></div><div><h3>{p["t"]}</h3><small>{p["d"]}</small></div></a>'
+        return f'<a class="si {kc(p["cat"])}" href="{p["url"]}"><div class="im"><img src="{p["img"]}" alt="" loading="lazy"></div><div><span class="kick">{p["cat"]}</span><h3>{p["t"]}</h3></div></a>'
 
-    def sec(name, items, link=None, h='h2'):
+    def mostread(items, title='سب سے زیادہ پڑھی گئی'):
+        return f'<div class="box mr"><h4>{title}</h4>' + ''.join(f'<a href="{p["url"]}"><span>{i + 1}</span>{p["t"]}</a>' for i, p in enumerate(items)) + '</div>'
+
+    def sec(name, items, link=None, cls=None):
         if not items:
             return ''
-        more = f'<a href="{link}">تمام خبریں</a>' if link else ''
-        return f'<section class="wrap sec"><div class="sh"><{h}>{name}</{h}>{more}</div><div class="grid">{"".join(card(p) for p in items)}</div></section>'
+        more = f'<a href="{link}">مزید خبریں ←</a>' if link else ''
+        return f'<section class="wrap sec {cls if cls is not None else kc(name)}"><div class="sh"><h2>{name}</h2>{more}</div><div class="g4{" feat" if len(items) in (3, 5) else ""}">{"".join(card(p) for p in items)}</div></section>'
 
-    video_band = f'''<section class="vid"><div class="wrap vg"><a class="vp" href="{TV_URL}"><img src="{thumb}" alt="" loading="lazy"><span class="play"></span></a>
-<div><h2>{live_title}</h2><p>{live_desc}</p><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی دیکھیں</a></div></div></section>'''
+    video_band = f'''<section class="vid"><div class="wrap"><a class="vp" href="{TV_URL}"><img src="{thumb}" alt="" loading="lazy"><span class="play"></span></a>
+<div><span class="lbl">ویڈیو</span><h2>{live_title}</h2><p>{live_desc}</p><a class="live" href="{TV_URL}"><i></i>ابھی دیکھیں</a></div></div></section>'''
 
     # ---------- home ----------
     if posts:
         lead = next((p for p in posts if p['placement'] == 'lead'), posts[0])
         rest = [p for p in posts if p is not lead]
-        top = [p for p in rest if p['placement'] == 'top'][:4]
-        top += [p for p in rest if p not in top][:4 - len(top)]
-        sections = [sec(c, [p for p in posts if p['cat'] == c][:3], f'/category/{CSLUG[c]}/') for c in cats_used]
+        top = [p for p in rest if p['placement'] == 'top'][:2]
+        top += [p for p in rest if p not in top][:2 - len(top)]
+        mr = [p for p in rest if p not in top][:5]
+        sections = [sec(c, [p for p in posts if p['cat'] == c][:5], f'/category/{CSLUG[c]}/') for c in cats_used]
         mid = len(sections) // 2 or 1
-        home = f'''<section class="wrap hero"><a class="lead" href="{lead["url"]}"><img src="{lead["img"]}" alt=""><div class="l3"><span class="tag">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p></div></a>
-<aside class="panel"><h2>اہم خبریں</h2>{"".join(si(p) for p in top)}</aside></section>
+        home = f'''<section class="wrap top"><div class="col">{"".join(st(p) for p in top)}</div>
+<div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p></a></div>
+<div class="col">{mostread(mr, 'تازہ ترین خبریں')}</div></section>
 {"".join(sections[:mid])}{video_band}{"".join(sections[mid:])}'''
         lead_img = lead['img']
     else:
@@ -168,12 +181,13 @@ def main():
         share_url = urllib.parse.quote(SITE + p['url'], safe='')
         txt = urllib.parse.quote(p['title'] + ' ' + SITE + p['url'], safe='')
         caturl = f'/category/{CSLUG[p["cat"]]}/' if p['cat'] in CSLUG else '/'
-        main = f'''<div class="wrap art"><article class="post"><div class="crumbs"><a href="/">ہوم</a> / <a href="{caturl}">{p["cat"]}</a></div>
+        same = [q for q in others if q['cat'] == p['cat']]
+        main = f'''<div class="wrap art {kc(p["cat"])}"><article class="post"><div class="crumbs"><a href="/">ہوم</a> / <a href="{caturl}">{p["cat"]}</a></div>
 <h1>{p["t"]}</h1><div class="meta"><span>{p["d"]}</span><span>اے آر ایل نیوز ڈیسک</span>
 <div class="share"><a class="wa" href="https://wa.me/?text={txt}" target="_blank" rel="noopener">واٹس ایپ</a><a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={share_url}" target="_blank" rel="noopener">فیس بک</a><a class="x" href="https://x.com/intent/post?url={share_url}" target="_blank" rel="noopener">X</a></div></div>
 <div class="fi"><img src="{p["img"]}" alt=""></div><div class="body">{p["body"]}</div></article>
-<aside><div class="panel"><h2>اہم خبریں</h2>{"".join(si(q) for q in others[:5])}</div></aside></div>
-{sec("مزید خبریں", [q for q in others if q["cat"] == p["cat"]][:3] or others[:3])}'''
+<aside class="side">{mostread(others[:5])}<div>{"".join(si(q) for q in (same or others)[:4])}</div></aside></div>
+{sec("مزید خبریں", (same[4:] or others)[:5] if len(same) > 4 else [q for q in others if q not in same][:5], None, kc(p["cat"]))}'''
         write(p['url'], shell(p['title'], p['e'], p['img'], p['cat'], main, p['url']))
 
     # ---------- sections (plus the old WordPress section addresses) ----------
@@ -181,27 +195,27 @@ def main():
         items = [p for p in posts if p['cat'] == c]
         if items:
             lead = items[0]
-            side = [q for q in posts if q['cat'] != c][:4]
-            main = f'''<section class="wrap sec"><div class="sh"><h1>{c}</h1></div></section>
-<section class="wrap hero" style="margin-top:0"><a class="lead" href="{lead["url"]}"><img src="{lead["img"]}" alt=""><div class="l3"><span class="tag">{c}</span><h2>{lead["t"]}</h2><p>{lead["e"]}</p></div></a>
-<aside class="panel"><h2>تازہ خبریں</h2>{"".join(si(q) for q in side)}</aside></section>
-{('<section class="wrap sec"><div class="grid">' + "".join(card(q) for q in items[1:]) + '</div></section>') if len(items) > 1 else ''}'''
+            others = [q for q in posts if q['cat'] != c][:5]
+            main = f'''<section class="chead {kc(c)}"><div class="wrap"><h1>{c}</h1><p>{len(items)} خبریں</p></div></section>
+<section class="wrap cat-top {kc(c)}"><div class="lead"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><h1>{lead["t"]}</h1><p>{lead["e"]}</p></a></div>
+<aside>{mostread(others, 'دیگر اہم خبریں')}</aside></section>
+{sec('مزید ' + c, items[1:], None, kc(c)) if len(items) > 1 else ''}'''
         else:
-            main = f'<section class="wrap sec"><div class="empty"><h1>{c}</h1><p>اس زمرے میں جلد نئی خبریں شامل کی جائیں گی۔</p><a class="live" href="/"><i></i>تازہ خبریں دیکھیں</a></div></section>'
+            main = f'<section class="wrap"><div class="empty"><h1>{c}</h1><p>اس زمرے میں جلد نئی خبریں شامل کی جائیں گی۔</p><a class="live" href="/"><i></i>تازہ خبریں دیکھیں</a></div></section>'
         page = shell(c, esc(f'ARL TV پر {c} کی تازہ ترین اور مستند خبریں۔'), items[0]['img'] if items else '/assets/img/logo.avif', c, main, f'/category/{slug}/')
         write(f'/category/{slug}/', page)
         write(f'/{slug}/', page)
 
     # ---------- live tv ----------
-    tvmain = f'''<div class="wrap tvpage"><div class="tvp"><div><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
-<div class="onair"><span class="badge"><i></i>لائیو</span><span style="color:var(--mute);font-size:14px">اے آر ایل ٹی وی</span></div>
+    tvmain = f'''<div class="wrap tvp"><div><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<div class="onair"><span class="badge"><i></i>لائیو</span><span class="date">اے آر ایل ٹی وی</span></div>
 <h1>{live_title}</h1><p class="lede">{live_desc}</p></div>
-<aside class="panel"><h2>تازہ خبریں</h2>{"".join(si(p) for p in posts[:5])}</aside></div></div>
-{sec("مزید خبریں", posts[:3])}'''
+<aside>{mostread(posts[:6], 'تازہ ترین خبریں')}</aside></div>
+{sec("مزید خبریں", posts[:5], None, '')}'''
     write(TV_URL, shell('لائیو ٹی وی', live_desc, thumb, 'tv', tvmain, TV_URL))
 
     # ---------- 404, robots, sitemap, old addresses ----------
-    nf = '<section class="wrap sec"><div class="empty"><h1>یہ صفحہ موجود نہیں</h1><p>جو صفحہ آپ تلاش کر رہے ہیں وہ ہٹا دیا گیا ہے یا اس کا پتہ بدل گیا ہے۔</p><a class="live" href="/"><i></i>ہوم پیج پر جائیں</a></div></section>'
+    nf = '<section class="wrap"><div class="empty"><h1>یہ صفحہ موجود نہیں</h1><p>جو صفحہ آپ تلاش کر رہے ہیں وہ ہٹا دیا گیا ہے یا اس کا پتہ بدل گیا ہے۔</p><a class="live" href="/"><i></i>ہوم پیج پر جائیں</a></div></section>'
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf8').write(shell('صفحہ نہیں ملا', 'صفحہ نہیں ملا', '/assets/img/logo.avif', '', nf, '/404'))
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /admin/\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
     urls = ['/', TV_URL] + [p['url'] for p in posts] + [f'/category/{s}/' for c, s in CATS if c in cats_used]
