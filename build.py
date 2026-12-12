@@ -206,7 +206,7 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=9"><script src="/assets/site.js?v=2" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=10"><script src="/assets/site.js?v=2" defer></script></head><body>
 {header_html(navl, soc)}<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div><nav class="drawer" aria-label="موبائل مینو">{drawer}</nav></div>
 <div class="tick"><div class="wrap"><b>تازہ ترین</b><div class="rw"><div class="run">{tick}</div></div></div></div>
 <main>{main}</main>
@@ -271,7 +271,7 @@ def main():
         mid = cats_used.index('سیاست') if 'سیاست' in cats_used else (len(sections) // 2 or 1)
         ntop = 1 if col_right else 2
         mrn = 5
-        home = f'''{col_rail}<section class="wrap top"><div class="col">{"".join(st(p) for p in top[:ntop])}{col_right}</div>
+        home = f'''{col_rail}<section class="wrap top"><div class="col"><div class="minitv"><div class="mt-h"><span class="badge"><i></i>لائیو</span><a href="{TV_URL}">لائیو ٹی وی ←</a></div><div class="mt-p">{player_html}</div></div>{"".join(st(p) for p in top[:ntop])}{col_right}</div>
 <div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p><time class="date">{lead["d"]}</time></a></div>
 <div class="col">{col_left or mostread(mr[:mrn], 'تازہ ترین خبریں')}</div></section>
 {"".join(sections[:mid])}{video_band}{"".join(sections[mid:])}'''
