@@ -43,9 +43,7 @@ collections:
     create: true
     slug: '{{title}}'
     summary: "{{title}}  ·  {{category}}  ·  {{date | date('DD-MM-YYYY')}}"
-    sortable_fields:
-      fields: ['date', 'title', 'category']
-      default: {field: date, direction: descending}
+    sortable_fields: ['date', 'title', 'category']
     view_filters:
       - {label: 'مقامی خبریں', field: category, pattern: 'مقامی خبریں'}
       - {label: 'سیاست', field: category, pattern: 'سیاست'}
