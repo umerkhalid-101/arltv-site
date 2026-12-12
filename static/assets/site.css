@@ -321,3 +321,9 @@ footer .wrap{padding-top:36px;padding-bottom:20px}
 .cs3 .av.ini{background:#1d3f9a;color:#fff}
 .cs3 .colr{border-color:rgba(255,255,255,.12)}.cs3 .colr h3{color:#fff}
 .cs3.colbox.main .av.ini{background:#1d3f9a;color:#fff}
+/* header right group alignment */
+.hdr3 .hx{display:flex;align-items:center;gap:22px}
+.hdr3 .hx>*{display:inline-flex;align-items:center;height:44px;line-height:1}
+.hdr3 .clock{font-family:Naskh,system-ui,sans-serif;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:64px;justify-content:center}
+.hdr3 .dt{font-size:15px;gap:8px}.hdr3 .dt svg{flex:none}
+.hdr3 .live{height:44px}
