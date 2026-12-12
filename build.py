@@ -85,7 +85,7 @@ def make_player(url, domain):
     host = u.netloc.lower().replace('www.', '').replace('m.', '')
     q = urllib.parse.parse_qs(u.query)
     path = u.path.rstrip('/')
-    yt = '&autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1'
+    yt = '&autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&controls=0&iv_load_policy=3&disablekb=1&enablejsapi=1'
     # YouTube in all its forms
     if host in ('youtube.com', 'youtu.be', 'youtube-nocookie.com', 'music.youtube.com'):
         vid = ''
@@ -206,7 +206,7 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=10"><script src="/assets/site.js?v=2" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=11"><script src="/assets/site.js?v=3" defer></script></head><body>
 {header_html(navl, soc)}<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div><nav class="drawer" aria-label="موبائل مینو">{drawer}</nav></div>
 <div class="tick"><div class="wrap"><b>تازہ ترین</b><div class="rw"><div class="run">{tick}</div></div></div></div>
 <main>{main}</main>
