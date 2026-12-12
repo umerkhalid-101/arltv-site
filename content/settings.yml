@@ -1,11 +1,10 @@
-site_title: ARL TV
-tagline: مستند خبروں کے لیے بہترین چینل
-live_title: اے آر ایل ٹی وی لائیو
-live_description: ARL TV کی لائیو نشریات، خصوصی پروگرام اور تازہ ترین خبریں براہ راست
-  دیکھیں۔
-facebook: ''
-youtube: ''
-x: ''
-use_custom_domain: false
+live_url: https://www.youtube.com/watch?v=325KCmxaicA
 home_left_box: columns
-live_url: https://www.youtube.com/watch?v=uGdSJZbzxBQ&list=PLT7MtAN0-U1Zx3nQXXeGzCQzyV8U_3Lu4
+live_title: اے آر ایل ٹی وی لائیو
+live_description: ARL TV کی لائیو نشریات، خصوصی پروگرام اور تازہ ترین خبریں براہ راست دیکھیں۔
+tagline: مستند خبروں کے لیے بہترین چینل
+facebook: ""
+youtube: ""
+x: ""
+site_title: ARL TV
+use_custom_domain: false
