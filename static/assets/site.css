@@ -327,3 +327,5 @@ footer .wrap{padding-top:36px;padding-bottom:20px}
 .hdr3 .clock{font-family:Naskh,system-ui,sans-serif;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:64px;justify-content:center}
 .hdr3 .dt{font-size:15px;gap:8px}.hdr3 .dt svg{flex:none}
 .hdr3 .live{height:44px}
+
+.tvfull .player video{width:100%;height:100%;display:block;background:#000}.noplayer{display:grid;place-items:center;height:100%;color:#fff;font-size:22px}

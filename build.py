@@ -75,6 +75,71 @@ def load_posts():
     return posts
 
 
+def make_player(url, domain):
+    """Turn any pasted video link into an auto-playing, looping, muted player."""
+    IFR = 'title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen'
+    logo = '/assets/img/logo.avif'
+    if not url:
+        return '<div class="noplayer">لائیو نشریات جلد</div>', logo
+    u = urllib.parse.urlparse(url if '://' in url else 'https://' + url)
+    host = u.netloc.lower().replace('www.', '').replace('m.', '')
+    q = urllib.parse.parse_qs(u.query)
+    path = u.path.rstrip('/')
+    yt = '&autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1'
+    # YouTube in all its forms
+    if host in ('youtube.com', 'youtu.be', 'youtube-nocookie.com', 'music.youtube.com'):
+        vid = ''
+        if host == 'youtu.be':
+            vid = path.strip('/').split('/')[0]
+        elif q.get('v'):
+            vid = q['v'][0]
+        else:
+            m = re.match(r'/(?:live|embed|shorts|v)/([\w-]{6,})', path)
+            if m and m.group(1) != 'live_stream':
+                vid = m.group(1)
+        plist = q.get('list', [''])[0]
+        chan = (re.match(r'/channel/(UC[\w-]+)', path) or [None, None])[1] or q.get('channel', [''])[0]
+        if vid:
+            src = f'https://www.youtube-nocookie.com/embed/{vid}?loop=1{yt}' + (f'&list={plist}' if plist else f'&playlist={vid}')
+            return f'<iframe src="{esc(src)}" {IFR}></iframe>', f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'
+        if plist:
+            src = f'https://www.youtube-nocookie.com/embed/videoseries?list={plist}&loop=1{yt}'
+            return f'<iframe src="{esc(src)}" {IFR}></iframe>', logo
+        if chan:
+            src = f'https://www.youtube-nocookie.com/embed/live_stream?channel={chan}{yt}'
+            return f'<iframe src="{esc(src)}" {IFR}></iframe>', logo
+    # Facebook video or live
+    if host.endswith('facebook.com') or host == 'fb.watch':
+        src = 'https://www.facebook.com/plugins/video.php?autoplay=true&mute=true&href=' + urllib.parse.quote(url, safe='')
+        return f'<iframe src="{esc(src)}" {IFR}></iframe>', logo
+    # Vimeo
+    if host.endswith('vimeo.com'):
+        m = re.search(r'/(\d+)', path)
+        if m:
+            src = f'https://player.vimeo.com/video/{m.group(1)}?autoplay=1&muted=1&loop=1'
+            return f'<iframe src="{esc(src)}" {IFR}></iframe>', logo
+    # Twitch channel
+    if host.endswith('twitch.tv') and path:
+        src = f'https://player.twitch.tv/?channel={path.strip("/").split("/")[0]}&parent={domain}&parent=www.{domain}&muted=true'
+        return f'<iframe src="{esc(src)}" {IFR}></iframe>', logo
+    # Dailymotion
+    if 'dailymotion.com' in host or host == 'dai.ly':
+        vid = path.strip('/').split('/')[-1].split('_')[0]
+        src = f'https://geo.dailymotion.com/player.html?video={vid}&mute=true&autoplay=true&loop=true'
+        return f'<iframe src="{esc(src)}" {IFR}></iframe>', logo
+    # Direct stream or video file (HLS .m3u8, .mp4, .webm)
+    low = path.lower()
+    if low.endswith('.m3u8'):
+        return (f'<video id="hlsv" autoplay muted loop playsinline controls data-src="{esc(url)}"></video>'
+                '<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>'
+                '<script>(function(){var v=document.getElementById("hlsv"),s=v.dataset.src;'
+                'if(v.canPlayType("application/vnd.apple.mpegurl")){v.src=s}else if(window.Hls&&Hls.isSupported()){var h=new Hls();h.loadSource(s);h.attachMedia(v)}})()</script>'), logo
+    if low.endswith(('.mp4', '.webm', '.ogg', '.mov')):
+        return f'<video src="{esc(url)}" autoplay muted loop playsinline controls></video>', logo
+    # Anything else: show the page itself in the player
+    return f'<iframe src="{esc(url)}" {IFR}></iframe>', logo
+
+
 def main():
     S = yaml.safe_load(open(os.path.join(ROOT, 'content/settings.yml'), encoding='utf8')) or {}
     posts = load_posts()
@@ -88,11 +153,10 @@ def main():
         open(os.path.join(OUT, 'CNAME'), 'w').write(cname + '\n')
 
     tagline = S.get('tagline', 'مستند خبروں کے لیے بہترین چینل')
-    vid, plist = S.get('live_video_id', ''), S.get('live_playlist_id', '')
-    embed = f'https://www.youtube-nocookie.com/embed/{vid}?rel=0&autoplay=1&mute=1&loop=1&playsinline=1&modestbranding=1' + (f'&list={plist}' if plist else f'&playlist={vid}')
-    if S.get('live_channel_id'):
-        embed = f'https://www.youtube-nocookie.com/embed/live_stream?channel={S["live_channel_id"]}&autoplay=1&mute=1&playsinline=1'
-    thumb = f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg' if vid else '/assets/img/logo.avif'
+    live_url = (S.get('live_url') or '').strip()
+    if not live_url and S.get('live_video_id'):
+        live_url = f"https://www.youtube.com/watch?v={S['live_video_id']}" + (f"&list={S['live_playlist_id']}" if S.get('live_playlist_id') else '')
+    player_html, thumb = make_player(live_url, S.get('domain') or 'arltv.pk')
     live_title = esc(S.get('live_title', 'اے آر ایل ٹی وی لائیو'))
     live_desc = esc(S.get('live_description', ''))
 
@@ -172,7 +236,7 @@ def main():
         more = f'<a href="{link}">مزید خبریں ←</a>' if link else ''
         return f'<section class="wrap sec {cls if cls is not None else kc(name)}"><div class="sh"><h2>{name}</h2>{more}</div><div class="g4{" feat" if len(items) in (3, 5) else ""}">{"".join(card(p) for p in items)}</div></section>'
 
-    video_band = f'''<section class="tvfull"><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    video_band = f'''<section class="tvfull"><div class="player">{player_html}</div>
 <div class="wrap tvinfo"><span class="badge"><i></i>لائیو</span><h2>{live_title}</h2><p class="lede">{live_desc}</p><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></section>'''
 
     def avatar(p, size=''):
@@ -255,7 +319,7 @@ def main():
         write(f'/{slug}/', page)
 
     # ---------- live tv ----------
-    tvmain = f'''<section class="tvfull"><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    tvmain = f'''<section class="tvfull"><div class="player">{player_html}</div>
 <div class="wrap tvinfo"><span class="badge"><i></i>لائیو</span><h1>{live_title}</h1><p class="lede">{live_desc}</p><p class="hint">آواز کے لیے پلیئر پر ٹیپ کریں</p></div></section>
 {sec("تازہ ترین خبریں", posts[:5], None, '')}'''
     write(TV_URL, shell('لائیو ٹی وی', live_desc, thumb, 'tv', tvmain, TV_URL))
