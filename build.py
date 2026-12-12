@@ -189,17 +189,12 @@ def main():
 
     colurl = f'/category/{CSLUG[COL]}/'
     colhead = f'<div class="colhd"><h2>{COL}</h2><a href="{colurl}">تمام کالم ←</a></div>'
-    COLVAR = os.environ.get('COLVAR', '1')
-    col_rail = col_left = col_right = ''
+    col_rail = col_right = ''
+    col_left = ''
     if columns:
-        box = lambda n: f'<div class="colbox">{colhead}{"".join(colrow(p) for p in columns[:n])}</div>'
-        if COLVAR == '2':
-            col_left = box(4)
-        elif COLVAR == '3':
-            col_right = box(3)
-        else:
-            chips = "".join(f'''<a class="chip" href="{p["url"]}">{avatar(p, 'sm')}<div><span class="cw">{p["author"] or "کالم نگار"}</span><h3>{p["t"]}</h3></div></a>''' for p in columns[:4])
-            col_rail = f'<section class="colrail"><div class="wrap"><a class="rl" href="{colurl}">{COL}</a><div class="chips">{chips}</div></div></section>'
+        f0 = columns[0]
+        feat = f'''<a class="colf" href="{f0["url"]}">{avatar(f0, 'lg')}<span class="cw">{f0["author"] or "کالم نگار"}</span><h3>{f0["t"]}</h3><p>{f0["e"]}</p></a>'''
+        col_left = f'<div class="colbox main">{colhead}{feat}{"".join(colrow(p) for p in columns[1:4])}</div>'
 
     # ---------- home ----------
     if posts:
@@ -211,10 +206,10 @@ def main():
         sections = [sec(c, [p for p in posts if p['cat'] == c][:5], f'/category/{CSLUG[c]}/') for c in cats_used]
         mid = cats_used.index('سیاست') if 'سیاست' in cats_used else (len(sections) // 2 or 1)
         ntop = 1 if col_right else 2
-        mrn = 3 if col_left else 5
+        mrn = 5
         home = f'''{col_rail}<section class="wrap top"><div class="col">{"".join(st(p) for p in top[:ntop])}{col_right}</div>
 <div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p><time class="date">{lead["d"]}</time></a></div>
-<div class="col">{mostread(mr[:mrn], 'تازہ ترین خبریں')}{col_left}</div></section>
+<div class="col">{col_left or mostread(mr[:mrn], 'تازہ ترین خبریں')}</div></section>
 {"".join(sections[:mid])}{video_band}{"".join(sections[mid:])}'''
         lead_img = lead['img']
     else:

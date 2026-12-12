@@ -278,3 +278,14 @@ footer .wrap{padding-top:36px;padding-bottom:20px}
 .hdr3n .menu span,.hdr3n .menu span:before,.hdr3n .menu span:after{background:var(--navy)}
 @media (max-width:760px){.hdr2 .logo,.hdr2 .hx{display:none}.hdr3{display:none}}
 .hdr3 .brand{align-items:flex-start}.hdr2 .hx{display:flex;align-items:center}
+/* بولتا کالم box in the first screen */
+.top .colbox.main{margin-top:0;background:linear-gradient(180deg,#f3edfe 0,#faf8ff 100%);border:1px solid #e6dcfa;border-radius:12px;padding:18px 18px 8px}
+.colbox.main .colhd{margin-bottom:12px}
+.colbox.main .colhd h2{font-size:24px;padding:0 14px 6px}
+.colf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:#fff;border-radius:12px;padding:20px 14px 16px;margin-bottom:6px;box-shadow:0 6px 18px rgba(109,40,217,.08);position:relative}
+.colf:before{content:"”";position:absolute;top:2px;left:12px;font-family:Georgia,serif;font-size:64px;line-height:1;color:#ddd0f8}
+.colf .av.lg{width:96px;height:96px}
+.colf .cw{font-size:16px}
+.colf h3{font-size:22px;line-height:1.65}
+.colf p{font-size:14px;color:var(--mute);line-height:1.85}
+.colbox.main .colr h3{font-size:16px}
