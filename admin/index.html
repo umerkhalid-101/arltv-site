@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>ARL TV ایڈمن</title>
 <link rel="icon" href="/assets/img/icon.avif">
-<link href="/admin/config.yml?v=3" type="text/yaml" rel="cms-config-url">
+<link href="/admin/config.yml?v=4" type="text/yaml" rel="cms-config-url">
 <style>
 @font-face{font-family:"Naskh";src:url(/assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2")}
 input[type=text],textarea,[data-slate-editor],[contenteditable=true]{direction:rtl;text-align:right;font-family:Naskh,system-ui,sans-serif!important;font-size:17px!important;line-height:1.9!important}
@@ -27,6 +27,14 @@ input[type=text],textarea,[data-slate-editor],[contenteditable=true]{direction:r
         h("h1", {}, e.getIn(["data", "title"])),
         h("div", {className: "meta"}, h("span", {}, ds), h("span", {}, "اے آر ایل نیوز ڈیسک")),
         props.widgetFor("image") ? h("div", {className: "fi"}, props.widgetFor("image")) : null,
+        h("div", {className: "body"}, props.widgetFor("body"))));
+  });
+  CMS.registerPreviewTemplate("columns", function (props) {
+    var e = props.entry, h = window.h, name = e.getIn(["data", "author"]) || "کالم نگار", ph = props.getAsset(e.getIn(["data", "author_image"]) || "");
+    var av = e.getIn(["data", "author_image"]) ? h("span", {className: "av lg"}, h("img", {src: ph.toString()})) : h("span", {className: "av lg ini"}, name.slice(0, 1));
+    return h("div", {dir: "rtl", className: "k-column", style: {fontFamily: "Naskh, serif", padding: "24px", background: "#fff"}},
+      h("article", {className: "post"}, h("span", {className: "kick"}, "بولتا کالم"), h("h1", {}, e.getIn(["data", "title"])),
+        h("div", {className: "byline"}, av, h("div", {}, h("span", {className: "cw"}, name))),
         h("div", {className: "body"}, props.widgetFor("body"))));
   });
 </script>

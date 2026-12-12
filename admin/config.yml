@@ -35,6 +35,24 @@ slug:
   sanitize_replacement: '-'
 
 collections:
+  - name: columns
+    label: 'بولتا کالم (Columns)'
+    label_singular: 'کالم'
+    description: 'کالم نگاروں کی تحریریں۔ کالم نگار کا نام اور تصویر لازمی شامل کریں۔'
+    folder: content/columns
+    create: true
+    slug: '{{title}}'
+    summary: "{{title}}  ·  {{author}}  ·  {{date | date('DD-MM-YYYY')}}"
+    sortable_fields: ['date', 'title', 'author']
+    fields:
+      - {label: 'کالم کا عنوان (Column title)', name: title, widget: string}
+      - {label: 'کالم نگار کا نام (Writer name)', name: author, widget: string}
+      - {label: 'کالم نگار کی تصویر (Writer photo)', name: author_image, widget: image, required: false, hint: 'گول تصویر کے طور پر دکھائی جائے گی۔ نہ ہو تو نام کا پہلا حرف دکھایا جائے گا'}
+      - {label: 'تاریخ (Date)', name: date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ', date_format: 'DD-MM-YYYY', time_format: 'hh:mm A', default: '{{now}}'}
+      - {label: 'خلاصہ (Short summary)', name: summary, widget: text, required: false}
+      - {label: 'تصویر (Optional image)', name: image, widget: image, required: false}
+      - {label: 'کالم (Column text)', name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image]}
+      - {label: 'ڈرافٹ رکھیں (Keep as draft)', name: draft, widget: boolean, default: false, required: false}
   - name: news
     label: 'خبریں (News)'
     label_singular: 'خبر'
@@ -50,14 +68,13 @@ collections:
       - {label: 'عالمی خبریں', field: category, pattern: 'عالمی خبریں'}
       - {label: 'کھیل', field: category, pattern: 'کھیل'}
       - {label: 'کاروبار', field: category, pattern: 'کاروبار'}
-      - {label: 'بولتا کالم', field: category, pattern: 'بولتا کالم'}
     fields:
       - {label: 'سرخی (Headline)', name: title, widget: string}
       - label: 'صفحہ / زمرہ (Section page)'
         name: category
         widget: select
         hint: 'یہ خبر اسی صفحے پر نظر آئے گی'
-        options: ['مقامی خبریں', 'سیاست', 'عالمی خبریں', 'کھیل', 'کاروبار', 'بولتا کالم']
+        options: ['مقامی خبریں', 'سیاست', 'عالمی خبریں', 'کھیل', 'کاروبار']
         default: 'مقامی خبریں'
       - label: 'ہوم پیج پر جگہ (Home page placement)'
         name: placement

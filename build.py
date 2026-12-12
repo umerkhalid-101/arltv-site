@@ -43,7 +43,9 @@ def udate(d):
 
 def load_posts():
     posts = []
-    for f in glob.glob(os.path.join(ROOT, 'content/news/*.md')):
+    files = [(f, None) for f in glob.glob(os.path.join(ROOT, 'content/news/*.md'))]
+    files += [(f, 'بولتا کالم') for f in glob.glob(os.path.join(ROOT, 'content/columns/*.md'))]
+    for f, forced in files:
         raw = open(f, encoding='utf8').read()
         if not raw.startswith('---'):
             continue
@@ -58,7 +60,7 @@ def load_posts():
         body_html = re.sub(r'<a href="(https?://)', r'<a target="_blank" rel="noopener" href="\1', body_html)
         text = re.sub(r'<[^>]+>', ' ', body_html)
         summary = (d.get('summary') or '').strip() or ' '.join(text.split()[:40]) + '…'
-        cat = d.get('category') or 'مقامی خبریں'
+        cat = forced or d.get('category') or 'مقامی خبریں'
         img = d.get('image') or '/assets/img/logo.avif'
         if img.startswith('/uploads/') and not os.path.exists(os.path.join(ROOT, 'static', img.lstrip('/'))):
             img = '/assets/img/logo.avif'  # photo not downloaded yet
@@ -67,6 +69,7 @@ def load_posts():
             'dt': dt, 'd': udate(dt), 'cat': cat, 'placement': d.get('placement') or 'normal',
             'breaking': d.get('breaking', True), 'img': img,
             'e': esc(summary), 'body': body_html,
+            'author': esc(str(d.get('author') or '').strip()), 'aimg': d.get('author_image') or '',
         })
     posts.sort(key=lambda p: p['dt'], reverse=True)
     return posts
@@ -93,8 +96,12 @@ def main():
     live_title = esc(S.get('live_title', 'اے آر ایل ٹی وی لائیو'))
     live_desc = esc(S.get('live_description', ''))
 
-    cats_used = [c for c, _ in CATS if any(p['cat'] == c for p in posts)]
-    nav = [('ہوم', '/')] + [(c, f'/category/{CSLUG[c]}/') for c in cats_used]
+    COL = 'بولتا کالم'
+    columns = [p for p in posts if p['cat'] == COL]
+    allposts = posts
+    posts = [p for p in posts if p['cat'] != COL]
+    cats_used = [c for c, _ in CATS if c != COL and any(p['cat'] == c for p in posts)]
+    nav = [('ہوم', '/')] + [(c, f'/category/{CSLUG[c]}/') for c in cats_used] + [(COL, f'/category/{CSLUG[COL]}/')]
     ticker_posts = [p for p in posts if p['breaking']][:10] or posts[:10]
     socials = [(n, S.get(k)) for n, k in [('فیس بک', 'facebook'), ('یوٹیوب', 'youtube'), ('X', 'x')] if S.get(k)]
 
@@ -120,7 +127,7 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=5"><script src="/assets/site.js" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=6"><script src="/assets/site.js" defer></script></head><body>
 <div class="util"><div class="wrap"><span>{today}</span><span class="soc">{soc}</span></div></div>
 <header class="mast"><div class="wrap"><span class="tag">{esc(tagline)}</span><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></header>
 <div class="nav"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>
@@ -156,6 +163,32 @@ def main():
     video_band = f'''<section class="tvfull"><div class="player"><iframe src="{esc(embed)}" title="ARL TV لائیو" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
 <div class="wrap tvinfo"><span class="badge"><i></i>لائیو</span><h2>{live_title}</h2><p class="lede">{live_desc}</p><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></section>'''
 
+    def avatar(p, size=''):
+        if p['aimg']:
+            return f'<span class="av {size}"><img src="{p["aimg"]}" alt="{p["author"]}"></span>'
+        ini = (p['author'] or 'ک')[:1]
+        return f'<span class="av {size} ini">{ini}</span>'
+
+    def colcard(p):
+        return f'''<a class="colc" href="{p["url"]}">{avatar(p)}<span class="cw">{p["author"] or "کالم نگار"}</span><h3>{p["t"]}</h3><time class="date">{p["d"]}</time></a>'''
+
+    def colrow(p):
+        return f'''<a class="colr" href="{p["url"]}">{avatar(p, 'sm')}<div><span class="cw">{p["author"] or "کالم نگار"}</span><h3>{p["t"]}</h3></div></a>'''
+
+    colurl = f'/category/{CSLUG[COL]}/'
+    colhead = f'<div class="colhd"><h2>{COL}</h2><a href="{colurl}">تمام کالم ←</a></div>'
+    COLVAR = os.environ.get('COLVAR', '1')
+    col_rail = col_left = col_right = ''
+    if columns:
+        box = lambda n: f'<div class="colbox">{colhead}{"".join(colrow(p) for p in columns[:n])}</div>'
+        if COLVAR == '2':
+            col_left = box(4)
+        elif COLVAR == '3':
+            col_right = box(3)
+        else:
+            chips = "".join(f'''<a class="chip" href="{p["url"]}">{avatar(p, 'sm')}<div><span class="cw">{p["author"] or "کالم نگار"}</span><h3>{p["t"]}</h3></div></a>''' for p in columns[:4])
+            col_rail = f'<section class="colrail"><div class="wrap"><a class="rl" href="{colurl}">{COL}</a><div class="chips">{chips}</div></div></section>'
+
     # ---------- home ----------
     if posts:
         lead = next((p for p in posts if p['placement'] == 'lead'), posts[0])
@@ -165,9 +198,11 @@ def main():
         mr = [p for p in rest if p not in top][:5]
         sections = [sec(c, [p for p in posts if p['cat'] == c][:5], f'/category/{CSLUG[c]}/') for c in cats_used]
         mid = cats_used.index('سیاست') if 'سیاست' in cats_used else (len(sections) // 2 or 1)
-        home = f'''<section class="wrap top"><div class="col">{"".join(st(p) for p in top)}</div>
+        ntop = 1 if col_right else 2
+        mrn = 3 if col_left else 5
+        home = f'''{col_rail}<section class="wrap top"><div class="col">{"".join(st(p) for p in top[:ntop])}{col_right}</div>
 <div class="col lead {kc(lead["cat"])}"><a href="{lead["url"]}"><div class="im"><img src="{lead["img"]}" alt=""></div><span class="kick">{lead["cat"]}</span><h1>{lead["t"]}</h1><p>{lead["e"]}</p><time class="date">{lead["d"]}</time></a></div>
-<div class="col">{mostread(mr, 'تازہ ترین خبریں')}</div></section>
+<div class="col">{mostread(mr[:mrn], 'تازہ ترین خبریں')}{col_left}</div></section>
 {"".join(sections[:mid])}{video_band}{"".join(sections[mid:])}'''
         lead_img = lead['img']
     else:
@@ -176,24 +211,30 @@ def main():
     write('/', shell('', esc('ARL TV: پاکستان اور دنیا بھر کی مستند خبریں، سیاست، کھیل، معیشت اور لائیو ٹی وی۔'), lead_img, 'ہوم', home, '/'))
 
     # ---------- articles ----------
-    for p in posts:
+    for p in posts + columns:
         others = [q for q in posts if q is not p]
         share_url = urllib.parse.quote(SITE + p['url'], safe='')
         txt = urllib.parse.quote(p['title'] + ' ' + SITE + p['url'], safe='')
         caturl = f'/category/{CSLUG[p["cat"]]}/' if p['cat'] in CSLUG else '/'
-        same = [q for q in others if q['cat'] == p['cat']]
+        same = [q for q in (columns if p['cat'] == COL else others) if q is not p]
         main = f'''<div class="wrap art {kc(p["cat"])}"><article class="post"><div class="crumbs"><a href="/">ہوم</a> / <a href="{caturl}">{p["cat"]}</a></div>
-<h1>{p["t"]}</h1><div class="meta"><span>{p["d"]}</span><span>اے آر ایل نیوز ڈیسک</span>
+<h1>{p["t"]}</h1>{f'<div class="byline">{avatar(p, "lg")}<div><span class="cw">{p["author"] or "کالم نگار"}</span><small>{COL}</small></div></div>' if p["cat"] == COL else ''}<div class="meta"><span>{p["d"]}</span><span>{p["author"] if p["cat"] == COL and p["author"] else "اے آر ایل نیوز ڈیسک"}</span>
 <div class="share"><a class="wa" href="https://wa.me/?text={txt}" target="_blank" rel="noopener">واٹس ایپ</a><a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={share_url}" target="_blank" rel="noopener">فیس بک</a><a class="x" href="https://x.com/intent/post?url={share_url}" target="_blank" rel="noopener">X</a></div></div>
-<div class="fi"><img src="{p["img"]}" alt=""></div><div class="body">{p["body"]}</div></article>
+{'' if p["cat"] == COL and p["img"].endswith('logo.avif') else f'<div class="fi"><img src="{p["img"]}" alt=""></div>'}<div class="body">{p["body"]}</div></article>
 <aside class="side">{mostread(others[:5])}<div>{"".join(si(q) for q in (same or others)[:4])}</div></aside></div>
 {sec("مزید خبریں", (same[4:] or others)[:5] if len(same) > 4 else [q for q in others if q not in same][:5], None, kc(p["cat"]))}'''
         write(p['url'], shell(p['title'], p['e'], p['img'], p['cat'], main, p['url']))
 
     # ---------- sections (plus the old WordPress section addresses) ----------
     for c, slug in CATS:
-        items = [p for p in posts if p['cat'] == c]
-        if items:
+        items = [p for p in allposts if p['cat'] == c]
+        if c == COL:
+            if items:
+                main = f'''<section class="chead {kc(c)}"><div class="wrap"><h1>{c}</h1><p>ہمارے کالم نگاروں کی تحریریں اور تجزیے</p></div></section>
+<section class="wrap colpage"><div class="colgrid">{"".join(colcard(p) for p in items)}</div></section>'''
+            else:
+                main = f'<section class="chead {kc(c)}"><div class="wrap"><h1>{c}</h1><p>ہمارے کالم نگاروں کی تحریریں اور تجزیے</p></div></section><section class="wrap"><div class="empty"><p>کالم جلد شائع کیے جائیں گے۔</p><a class="live" href="/"><i></i>تازہ خبریں دیکھیں</a></div></section>'
+        elif items:
             lead = items[0]
             others = [q for q in posts if q['cat'] != c][:5]
             main = f'''<section class="chead {kc(c)}"><div class="wrap"><h1>{c}</h1><p>{len(items)} خبریں</p></div></section>
@@ -216,7 +257,7 @@ def main():
     nf = '<section class="wrap"><div class="empty"><h1>یہ صفحہ موجود نہیں</h1><p>جو صفحہ آپ تلاش کر رہے ہیں وہ ہٹا دیا گیا ہے یا اس کا پتہ بدل گیا ہے۔</p><a class="live" href="/"><i></i>ہوم پیج پر جائیں</a></div></section>'
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf8').write(shell('صفحہ نہیں ملا', 'صفحہ نہیں ملا', '/assets/img/logo.avif', '', nf, '/404'))
     open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /admin/\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
-    urls = ['/', TV_URL] + [p['url'] for p in posts] + [f'/category/{s}/' for c, s in CATS if c in cats_used]
+    urls = ['/', TV_URL] + [p['url'] for p in allposts] + [f'/category/{s}/' for c, s in CATS if c in cats_used]
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf8').write(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + ''.join(f'<url><loc>{SITE}{urllib.parse.quote(u)}</loc></url>' for u in urls) + '</urlset>')
