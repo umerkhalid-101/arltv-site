@@ -101,6 +101,14 @@ collections:
           - {label: 'یوٹیوب ویڈیو آئی ڈی (Live TV video ID)', name: live_video_id, widget: string, hint: 'youtube.com/watch?v= کے بعد والا حصہ'}
           - {label: 'یوٹیوب پلے لسٹ آئی ڈی (Playlist ID)', name: live_playlist_id, widget: string, required: false}
           - {label: 'یوٹیوب چینل آئی ڈی، لائیو اسٹریم کے لیے (Channel ID)', name: live_channel_id, widget: string, required: false, hint: 'بھر دیں تو لائیو ٹی وی صفحہ چینل کی لائیو نشریات دکھائے گا'}
+          - label: 'ہوم پیج: پہلی اسکرین کا بایاں باکس (Home page left box)'
+            name: home_left_box
+            widget: select
+            options:
+              - {label: 'بولتا کالم (Columns)', value: columns}
+              - {label: 'تازہ ترین خبریں (Latest news)', value: latest}
+            default: columns
+            hint: 'اگر کوئی کالم شائع نہیں ہوا تو خود بخود تازہ ترین خبریں دکھائی جائیں گی'
           - {label: 'لائیو ٹی وی سرخی', name: live_title, widget: string}
           - {label: 'لائیو ٹی وی تفصیل', name: live_description, widget: text}
           - {label: 'ٹیگ لائن', name: tagline, widget: string}

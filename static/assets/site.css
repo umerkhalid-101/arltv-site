@@ -289,3 +289,35 @@ footer .wrap{padding-top:36px;padding-bottom:20px}
 .colf h3{font-size:22px;line-height:1.65}
 .colf p{font-size:14px;color:var(--mute);line-height:1.85}
 .colbox.main .colr h3{font-size:16px}
+
+/* ---------- Bolta Column box colour styles ---------- */
+.colbox.main{--a:#0A2463;--ring:#FFD200}
+.colbox.main .av{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ring)}
+.colbox.main .av.ini{background:#eef1f8;color:var(--a)}
+.colbox.main .cw{color:var(--a)}
+/* style 1: navy and gold */
+.cs1.colbox.main{background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(10,36,99,.08)}
+.cs1 .colhd h2{background:var(--navy);color:#fff}.cs1 .colhd a{color:var(--navy)}
+.cs1 .colf{background:linear-gradient(160deg,#143581,#0A2463);color:#fff;box-shadow:none}
+.cs1 .colf:before{color:rgba(255,210,0,.45)}
+.cs1 .colf .cw{color:var(--yellow)}.cs1 .colf p{color:#c9d3ea}
+.cs1 .colf .av{box-shadow:0 0 0 3px #0A2463,0 0 0 6px var(--yellow)}
+.cs1 .colf .av.ini{background:#1d3f9a;color:#fff}
+.cs1 .colr{border-color:var(--line)}
+/* style 2: clean white with red */
+.cs2.colbox.main{--a:#D90812;--ring:#D90812;background:#fff;border:1px solid var(--line);border-top:4px solid var(--red)}
+.cs2 .colhd h2{background:none;color:var(--ink);padding:0}.cs2 .colhd a{color:var(--red)}
+.cs2 .colf{background:var(--soft);box-shadow:none}
+.cs2 .colf:before{color:rgba(217,8,18,.25)}
+.cs2 .av.ini{background:#fdecec;color:var(--red)}
+.cs2 .colr{border-color:var(--line)}
+/* style 3: dark navy panel like the header */
+.cs3.colbox.main{--a:#FFD200;--ring:#FFD200;background:radial-gradient(ellipse at 30% 0,#1d3f9a 0,var(--navy) 50%,var(--navy2) 100%);border:0;color:#fff}
+.cs3 .colhd h2{background:var(--yellow);color:var(--navy)}.cs3 .colhd a{color:#fff}
+.cs3 .colf{background:rgba(255,255,255,.07);box-shadow:none;border:1px solid rgba(255,255,255,.12)}
+.cs3 .colf:before{color:rgba(255,210,0,.35)}
+.cs3 .colf p{color:#c9d3ea}
+.cs3 .av{box-shadow:0 0 0 3px var(--navy),0 0 0 5px var(--yellow)!important}
+.cs3 .av.ini{background:#1d3f9a;color:#fff}
+.cs3 .colr{border-color:rgba(255,255,255,.12)}.cs3 .colr h3{color:#fff}
+.cs3.colbox.main .av.ini{background:#1d3f9a;color:#fff}

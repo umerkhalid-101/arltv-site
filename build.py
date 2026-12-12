@@ -142,7 +142,7 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=7"><script src="/assets/site.js?v=2" defer></script></head><body>
+<link rel="stylesheet" href="/assets/site.css?v=8"><script src="/assets/site.js?v=2" defer></script></head><body>
 {header_html(navl, soc)}<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div><nav class="drawer" aria-label="موبائل مینو">{drawer}</nav></div>
 <div class="tick"><div class="wrap"><b>تازہ ترین</b><div class="rw"><div class="run">{tick}</div></div></div></div>
 <main>{main}</main>
@@ -194,7 +194,7 @@ def main():
     if columns:
         f0 = columns[0]
         feat = f'''<a class="colf" href="{f0["url"]}">{avatar(f0, 'lg')}<span class="cw">{f0["author"] or "کالم نگار"}</span><h3>{f0["t"]}</h3><p>{f0["e"]}</p></a>'''
-        col_left = f'<div class="colbox main">{colhead}{feat}{"".join(colrow(p) for p in columns[1:4])}</div>'
+        col_left = '' if S.get('home_left_box') == 'latest' else f'<div class="colbox main {os.environ.get("COLSTYLE", "cs1")}">{colhead}{feat}{"".join(colrow(p) for p in columns[1:4])}</div>'
 
     # ---------- home ----------
     if posts:
