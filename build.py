@@ -111,6 +111,21 @@ def main():
     now = datetime.now(PKT)
     today = f'{days[now.weekday()]}، {udate(now)}'
 
+    HDR = os.environ.get('HDR', '3')
+    cal = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+
+    def header_html(navl, soc):
+        logo = '<a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a>'
+        live = f'<a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a>'
+        datec = f'<span class="dt">{cal}{today}</span>'
+        if HDR == '2':
+            return f'''<div class="nav hdr2"><div class="wrap">{logo}<a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav><div class="hx">{datec}</div>'''
+        if HDR == '3':
+            return f'''<header class="mast hdr3"><div class="wrap">{logo}<div class="brand"><strong>اے آر ایل ٹی وی</strong><span>{esc(tagline)}</span></div><div class="hx">{datec}<span class="clock" id="clk"></span>{live}</div></div></header>
+<div class="nav hdr3n"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>'''
+        return f'''<header class="mast hdr1"><div class="wrap"><div class="brand">{logo}<div><strong>اے آر ایل ٹی وی</strong><span>{esc(tagline)}</span></div></div><div class="hx">{datec}{soc and f'<span class="soc">{soc}</span>'}{live}</div></div></header>
+<div class="nav"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>'''
+
     def shell(title, desc, img, active, main, path):
         navl = ''.join(f'<a href="{u}"{" class=on" if active == n else ""}>{n}</a>' for n, u in nav)
         navl += f'<a class="tv{" on" if active == "tv" else ""}" href="{TV_URL}"><i></i>لائیو ٹی وی</a>'
@@ -127,11 +142,8 @@ def main():
 <meta property="og:image" content="{og}"><meta property="og:locale" content="ur_PK"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2463"><link rel="icon" href="/assets/img/icon.avif">
 <link rel="preload" href="/assets/fonts/Jameel-Noori-Nastaleeq.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=6"><script src="/assets/site.js" defer></script></head><body>
-<div class="util"><div class="wrap"><span>{today}</span><span class="soc">{soc}</span></div></div>
-<header class="mast"><div class="wrap"><span class="tag">{esc(tagline)}</span><a class="logo" href="/" aria-label="ARL TV ہوم"><img src="/assets/img/logo.avif" alt="ARL TV"></a><a class="live" href="{TV_URL}"><i></i>لائیو ٹی وی</a></div></header>
-<div class="nav"><div class="wrap"><a class="mlogo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav aria-label="مرکزی مینو">{navl}</nav>
-<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div><nav class="drawer" aria-label="موبائل مینو">{drawer}</nav></div>
+<link rel="stylesheet" href="/assets/site.css?v=7"><script src="/assets/site.js?v=2" defer></script></head><body>
+{header_html(navl, soc)}<button class="menu" aria-label="مینو کھولیں" aria-expanded="false"><span></span></button></div><nav class="drawer" aria-label="موبائل مینو">{drawer}</nav></div>
 <div class="tick"><div class="wrap"><b>تازہ ترین</b><div class="rw"><div class="run">{tick}</div></div></div></div>
 <main>{main}</main>
 <footer><div class="wrap"><div class="ft"><a class="logo" href="/"><img src="/assets/img/logo.avif" alt="ARL TV"></a><nav>{fnav}{soc}</nav></div>
