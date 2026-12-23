@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 SITE = 'https://arltv.pk'
 KEY = '6d0d064a1225a2f2143ed2c2ae39e4f6'
-time.sleep(60)  # give GitHub Pages a moment to serve the new build
-xml = urllib.request.urlopen(SITE + '/sitemap.xml?t=%d' % time.time(), timeout=30).read().decode()
+time.sleep(30)  # give GitHub Pages a moment to serve the new build
+xml = open('_site/sitemap.xml', encoding='utf8').read()  # built in this job, same as the live one
 cut = datetime.now(timezone.utc) - timedelta(days=3)
 urls = [u for u, d in re.findall(r'<loc>(.*?)</loc><lastmod>(.*?)</lastmod>', xml) if datetime.fromisoformat(d) >= cut]
 if not urls:
