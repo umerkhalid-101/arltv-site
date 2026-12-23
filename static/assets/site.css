@@ -1,4 +1,4 @@
-@font-face{font-family:"Jameel";src:url(/assets/fonts/Jameel-Noori-Nastaleeq.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Jameel";src:url(/assets/fonts/nastaliq-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Naskh";src:url(/assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Naskh";src:url(/assets/fonts/noto-naskh-arabic-arabic-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Naskh";src:url(/assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}

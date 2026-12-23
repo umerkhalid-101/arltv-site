@@ -49,6 +49,7 @@ collections:
       - {label: 'کالم نگار کا نام (Writer name)', name: author, widget: string}
       - {label: 'کالم نگار کی تصویر (Writer photo)', name: author_image, widget: image, required: false, hint: 'گول تصویر کے طور پر دکھائی جائے گی۔ نہ ہو تو نام کا پہلا حرف دکھایا جائے گا'}
       - {label: 'تاریخ (Date)', name: date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ', date_format: 'DD-MM-YYYY', time_format: 'hh:mm A', default: '{{now}}'}
+      - {label: 'اپ ڈیٹ کی تاریخ (Updated, optional)', name: updated, widget: datetime, required: false, format: 'YYYY-MM-DDTHH:mm:ssZ', date_format: 'DD-MM-YYYY', time_format: 'hh:mm A', default: '', hint: 'خبر میں بڑی تبدیلی کریں تو یہاں نیا وقت ڈالیں'}
       - {label: 'خلاصہ (Short summary)', name: summary, widget: text, required: false}
       - {label: 'تصویر (Optional image)', name: image, widget: image, required: false}
       - {label: 'کالم (Column text)', name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image]}
@@ -86,6 +87,7 @@ collections:
         default: normal
       - {label: 'تازہ ترین پٹی میں دکھائیں (Show in ticker)', name: breaking, widget: boolean, default: true}
       - {label: 'تاریخ و وقت (Date shown on the site)', name: date, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ', date_format: 'DD-MM-YYYY', time_format: 'hh:mm A', default: '{{now}}', hint: 'یہی تاریخ ویب سائٹ پر خبر کے ساتھ دکھائی جائے گی'}
+      - {label: 'اپ ڈیٹ کی تاریخ (Updated, optional)', name: updated, widget: datetime, required: false, format: 'YYYY-MM-DDTHH:mm:ssZ', date_format: 'DD-MM-YYYY', time_format: 'hh:mm A', default: '', hint: 'خبر میں بڑی تبدیلی کریں تو یہاں نیا وقت ڈالیں'}
       - {label: 'تصویر (Main image)', name: image, widget: image, choose_url: true}
       - {label: 'خلاصہ (Short summary)', name: summary, widget: text, required: false, hint: 'خالی چھوڑیں تو خبر کے شروع کے الفاظ خود لے لیے جائیں گے'}
       - {label: 'خبر (Story)', name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list], editor_components: [image]}
